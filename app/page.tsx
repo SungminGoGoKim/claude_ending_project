@@ -8,32 +8,49 @@ import { ResultScreen } from "@/components/constellation-finder/result-screen";
 import { RegionPicker } from "@/components/constellation-finder/region-picker";
 import { Button } from "@/components/ui/button";
 import { recommend } from "@/services/recommendation";
-import { createSyntheticProvider } from "@/services/weather";
+import { createSyntheticProvider, type WeatherProvider } from "@/services/weather";
 import { OBSERVATION_SPOTS } from "@/config/spots";
 import type { Constellation, RecommendationResult } from "@/types/constellation";
 
 const FORECAST_DAYS = 10;
+
 // 서비스 키가 없는 dev/데모에서는 synthetic provider. 실 기상청 연동은 서버 경계에서 교체.
-const provider = createSyntheticProvider();
+// ?forecast= 쿼리로 예보 상태를 바꿔 S4·S5를 브라우저에서 검증한다(테스트 전용).
+function resolveProvider(mode: string | null): WeatherProvider {
+  const base = createSyntheticProvider();
+  switch (mode) {
+    case "overcast": // S4: 전 구간 흐림
+      return async (s, f, d) =>
+        (await base(s, f, d)).map((x) => ({ ...x, cloudCover: 100 }));
+    case "fail": // S5-3: 전체 조회 실패
+      return async (s, f, d) =>
+        (await base(s, f, d)).map((x) => ({ ...x, ok: false, cloudCover: 0 }));
+    case "partial": // S5-1/2: 광공해 4등급 관측지만 조회 실패
+      return async (s, f, d) =>
+        (await base(s, f, d)).map((x) => ({ ...x, ok: s.lightPollution < 4 }));
+    default:
+      return base;
+  }
+}
 
 export default function Page() {
   const { location, status, requestGps, setManualLocation, clearLocation } =
     useLocation();
   const [now] = useState(() => new Date());
+  const [provider] = useState<WeatherProvider>(() =>
+    resolveProvider(
+      typeof window === "undefined"
+        ? null
+        : new URLSearchParams(window.location.search).get("forecast"),
+    ),
+  );
   const [selected, setSelected] = useState<Constellation | null>(null);
   const [result, setResult] = useState<RecommendationResult | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleChangeLocation = useCallback(() => {
-    setSelected(null);
-    setResult(null);
-    clearLocation();
-  }, [clearLocation]);
-
-  const handleSelect = useCallback(
+  const runRecommendation = useCallback(
     async (c: Constellation) => {
       if (!location) return;
-      setSelected(c);
       setLoading(true);
       const r = await recommend({
         constellation: c,
@@ -46,7 +63,21 @@ export default function Page() {
       setResult(r);
       setLoading(false);
     },
-    [location, now],
+    [location, now, provider],
+  );
+
+  const handleChangeLocation = useCallback(() => {
+    setSelected(null);
+    setResult(null);
+    clearLocation();
+  }, [clearLocation]);
+
+  const handleSelect = useCallback(
+    (c: Constellation) => {
+      setSelected(c);
+      void runRecommendation(c);
+    },
+    [runRecommendation],
   );
 
   const handleBack = useCallback(() => {
@@ -97,6 +128,7 @@ export default function Page() {
             result={result}
             onBack={handleBack}
             onChangeLocation={handleChangeLocation}
+            onRetry={() => void runRecommendation(selected)}
           />
         )}
       </main>

@@ -123,3 +123,36 @@ describe("recommend [S4] 조건 불량", () => {
     expect(result.bestEffort.grade).toBe("최선은 아님");
   });
 });
+
+describe("recommend [S5] 날씨 조회 실패", () => {
+  // 특정 관측지만 실패(ok=false), 나머지는 정상
+  function partialFailProvider(failIds: string[]): WeatherProvider {
+    return async (spot, from, days) =>
+      dateWindow(from, days).map((date) => ({
+        date,
+        cloudCover: failIds.includes(spot.id) ? 0 : 10,
+        ok: !failIds.includes(spot.id),
+      }));
+  }
+  const spots = [nearSeoul, midSpot, nearBusan];
+
+  it("[S5-1] 예보를 가져오지 못한 관측지는 순위 목록에서 빠진다", async () => {
+    const result = await recommend({ constellation: orion, location: SEOUL, spots, provider: partialFailProvider(["mid"]), from: FROM, days: 10 });
+    if (result.kind !== "ranked") throw new Error("expected ranked");
+    expect(result.ranked.some((s) => s.spot.id === "mid")).toBe(false);
+  });
+
+  it("[S5-2] 나머지 관측지만으로 순위가 정상 계산된다", async () => {
+    const result = await recommend({ constellation: orion, location: SEOUL, spots, provider: partialFailProvider(["mid"]), from: FROM, days: 10 });
+    if (result.kind !== "ranked") throw new Error("expected ranked");
+    expect(result.ranked.length).toBe(2);
+    expect(result.ranked.map((s) => s.spot.id).sort()).toEqual(["near-busan", "near-seoul"]);
+  });
+
+  it("[S5-3] 모든 관측지의 예보를 가져오지 못하면 serviceError", async () => {
+    const allFail: WeatherProvider = async (_s, from, days) =>
+      dateWindow(from, days).map((date) => ({ date, cloudCover: 0, ok: false }));
+    const result = await recommend({ constellation: orion, location: SEOUL, spots, provider: allFail, from: FROM, days: 10 });
+    expect(result.kind).toBe("serviceError");
+  });
+});

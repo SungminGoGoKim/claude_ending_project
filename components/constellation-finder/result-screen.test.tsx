@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { ResultScreen } from "@/components/constellation-finder/result-screen";
 import type {
@@ -113,5 +113,21 @@ describe("ResultScreen poor 분기 [S4]", () => {
     expect(screen.getByText("무주 덕유산")).toBeInTheDocument();
     expect(screen.getByText("최선은 아님")).toBeInTheDocument();
     expect(screen.getByText(/추천 날짜:/)).toHaveTextContent("1월 18일");
+  });
+});
+
+describe("ResultScreen serviceError 분기 [S5-3]", () => {
+  it("[S5-3] 전체 실패 시 서비스 장애 안내와 다시 시도 버튼이 렌더된다", () => {
+    const onRetry = vi.fn();
+    render(
+      <ResultScreen
+        constellation={orion}
+        location={SEOUL}
+        result={{ kind: "serviceError" }}
+        onRetry={onRetry}
+      />,
+    );
+    expect(screen.getByText(/날씨 정보를 불러오지 못했습니다/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /다시 시도/ })).toBeInTheDocument();
   });
 });

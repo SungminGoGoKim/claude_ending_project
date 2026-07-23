@@ -8,10 +8,20 @@ import {
   RiRoadMapLine,
   RiCompassLine,
   RiCloudyLine,
+  RiSignalWifiErrorLine,
+  RiRefreshLine,
 } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checklist } from "@/components/constellation-finder/checklist";
 import { observationWindow } from "@/lib/astronomy";
@@ -29,6 +39,7 @@ interface ResultScreenProps {
   result: RecommendationResult;
   onBack?: () => void;
   onChangeLocation?: () => void;
+  onRetry?: () => void;
 }
 
 /** "YYYY-MM-DD" → "M월 D일" */
@@ -123,6 +134,7 @@ export function ResultScreen({
   result,
   onBack,
   onChangeLocation,
+  onRetry,
 }: ResultScreenProps) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
@@ -173,6 +185,26 @@ export function ResultScreen({
           <SpotCard scored={result.bestEffort} rank={1} constellation={constellation} />
           <Checklist />
         </>
+      )}
+
+      {result.kind === "serviceError" && (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <RiSignalWifiErrorLine />
+            </EmptyMedia>
+            <EmptyTitle>날씨 정보를 불러오지 못했습니다</EmptyTitle>
+            <EmptyDescription>
+              모든 관측지의 예보 데이터를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button onClick={onRetry} disabled={!onRetry}>
+              <RiRefreshLine data-icon="inline-start" />
+              다시 시도
+            </Button>
+          </EmptyContent>
+        </Empty>
       )}
     </div>
   );
