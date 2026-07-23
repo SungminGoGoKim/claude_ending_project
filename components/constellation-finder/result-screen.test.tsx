@@ -9,7 +9,12 @@ import type {
 } from "@/types/constellation";
 
 const orion: Constellation = {
-  id: "orion", nameKo: "오리온자리", ra: 5.5, dec: 0, brightestMagnitude: 0.18, skyHint: "",
+  id: "orion",
+  nameKo: "오리온자리",
+  ra: 5.5,
+  dec: 0,
+  brightestMagnitude: 0.18,
+  skyHint: "겨울 남쪽 하늘, 삼태성이 허리를 이룬다.",
 };
 const SEOUL: Location = { kind: "gps", lat: 37.5, lng: 127, label: "서울특별시" };
 
@@ -48,5 +53,41 @@ describe("ResultScreen", () => {
     // 첫 카드: 2026-01-16 → "1월 16일"
     const firstCard = screen.getByText("영월 별마로").closest("div[data-slot='card']") as HTMLElement;
     expect(within(firstCard).getByText(/추천 날짜:/)).toHaveTextContent("1월 16일");
+  });
+});
+
+describe("ResultScreen 카드 상세 [S1-3~S1-7]", () => {
+  function renderRanked() {
+    render(<ResultScreen constellation={orion} location={SEOUL} result={ranked} />);
+    return screen.getByText("영월 별마로").closest("div[data-slot='card']") as HTMLElement;
+  }
+
+  it("[S1-3] 카드에 최적 시간대(남중 전후)가 표시된다", () => {
+    const card = renderRanked();
+    expect(within(card).getByText(/최적 시간대/)).toBeInTheDocument();
+    expect(within(card).getByText(/남중/)).toBeInTheDocument();
+  });
+
+  it("[S1-4] 카드에 맨눈 난이도 라벨이 표시된다", () => {
+    const card = renderRanked();
+    expect(within(card).getByText("맨눈으로 잘 보임")).toBeInTheDocument();
+  });
+
+  it("[S1-5] 카드에 지도앱 길찾기 링크(href)가 있다", () => {
+    const card = renderRanked();
+    const link = within(card).getByRole("link", { name: /길찾기/ });
+    expect(link).toHaveAttribute("href");
+    expect(link.getAttribute("href")).toContain("37");
+  });
+
+  it("[S1-6] 카드에 하늘에서 찾는 법 안내가 표시된다", () => {
+    const card = renderRanked();
+    expect(within(card).getByText(/삼태성이 허리를 이룬다/)).toBeInTheDocument();
+  });
+
+  it("[S1-7] 관측 준비물 체크리스트가 렌더된다", () => {
+    render(<ResultScreen constellation={orion} location={SEOUL} result={ranked} />);
+    expect(screen.getByText("관측 준비물")).toBeInTheDocument();
+    expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
   });
 });

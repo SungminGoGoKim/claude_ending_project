@@ -5,6 +5,8 @@ import {
   gradeLabel,
   weatherScore,
   distanceScore,
+  difficultyLabel,
+  mapLink,
 } from "@/lib/scoring";
 
 describe("haversineKm", () => {
@@ -53,5 +55,20 @@ describe("gradeLabel", () => {
   it("높은 점수는 좋은 등급, 낮은 점수는 '최선은 아님'", () => {
     expect(gradeLabel(0.9)).toBe("관측 최적");
     expect(gradeLabel(0.2)).toBe("최선은 아님");
+  });
+});
+
+describe("difficultyLabel [S1-4] / mapLink [S1-5]", () => {
+  it("[S1-4] 밝은 별자리는 맨눈, 어두운 별자리는 쌍안경 권장", () => {
+    expect(difficultyLabel(0.2)).toBe("맨눈으로 잘 보임");
+    expect(difficultyLabel(2.5)).toBe("맨눈으로 볼 수 있음");
+    expect(difficultyLabel(4.0)).toBe("쌍안경 권장");
+  });
+
+  it("[S1-5] 지도 링크에 관측지 좌표가 포함된다", () => {
+    const url = mapLink("영월 별마로", 37.18, 128.46);
+    expect(url).toContain("37.18");
+    expect(url).toContain("128.46");
+    expect(url).toMatch(/^https?:\/\//);
   });
 });

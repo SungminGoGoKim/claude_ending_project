@@ -86,3 +86,15 @@ export function gradeLabel(score: number): string {
 
 /** poor 판정 임계값 — 최선의 후보조차 이 미만이면 조건 불량 (S4) */
 export const POOR_THRESHOLD = 0.4;
+
+/** 가장 밝은 별 등급 → 맨눈 관측 난이도 라벨 (S1-4) */
+export function difficultyLabel(brightestMagnitude: number): string {
+  if (brightestMagnitude <= 1.5) return "맨눈으로 잘 보임";
+  if (brightestMagnitude <= 3.0) return "맨눈으로 볼 수 있음";
+  return "쌍안경 권장";
+}
+
+/** 관측지 좌표 기반 카카오맵 길찾기 링크 (S1-5) */
+export function mapLink(name: string, lat: number, lng: number): string {
+  return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${lat},${lng}`;
+}

@@ -6,6 +6,7 @@ import {
   seasonalReason,
   moonAge,
   moonDarknessScore,
+  observationWindow,
 } from "@/lib/astronomy";
 import { CONSTELLATIONS } from "@/config/constellations";
 import type { Constellation, Location } from "@/types/constellation";
@@ -72,5 +73,19 @@ describe("moonAge / moonDarknessScore", () => {
     expect(moonDarknessScore(newish)).toBeGreaterThan(moonDarknessScore(full));
     expect(moonAge(newish)).toBeGreaterThan(0);
     expect(moonAge(newish)).toBeLessThan(29.6);
+  });
+});
+
+describe("observationWindow [S1-3]", () => {
+  it("[S1-3] 겨울밤 오리온은 남중 시각과 최적 시간대를 반환한다", () => {
+    const w = observationWindow(orion, SEOUL, day("2026-01-16"));
+    expect(w).not.toBeNull();
+    expect(w!.transit).toMatch(/^\d{2}:\d{2}$/);
+    expect(w!.window).toMatch(/^\d{2}:\d{2}~\d{2}:\d{2}$/);
+  });
+
+  it("[S1-3] 야간에 충분히 뜨지 않으면 null", () => {
+    // 오리온은 하지 무렵(6/20) 밤새 태양 방향이라 지평선 아래
+    expect(observationWindow(orion, SEOUL, day("2026-06-20"))).toBeNull();
   });
 });

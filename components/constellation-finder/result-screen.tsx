@@ -1,9 +1,19 @@
 "use client";
 
-import { RiMapPin2Line, RiArrowLeftLine } from "@remixicon/react";
+import {
+  RiMapPin2Line,
+  RiArrowLeftLine,
+  RiTimeLine,
+  RiEyeLine,
+  RiRoadMapLine,
+  RiCompassLine,
+} from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checklist } from "@/components/constellation-finder/checklist";
+import { observationWindow } from "@/lib/astronomy";
+import { difficultyLabel, mapLink } from "@/lib/scoring";
 import type {
   Constellation,
   Location,
@@ -25,14 +35,27 @@ function shortDate(iso: string): string {
   return `${Number(m)}월 ${Number(d)}일`;
 }
 
-function SpotCard({ scored, rank }: { scored: ScoredSpot; rank: number }) {
+function SpotCard({
+  scored,
+  rank,
+  constellation,
+}: {
+  scored: ScoredSpot;
+  rank: number;
+  constellation: Constellation;
+}) {
+  const { spot } = scored;
+  const date = new Date(`${scored.recommendedDate}T00:00:00Z`);
+  const window = observationWindow(constellation, spot, date);
+  const difficulty = difficultyLabel(constellation.brightestMagnitude);
+
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <Badge variant="secondary">{rank}위</Badge>
-            {scored.spot.name}
+            {spot.name}
           </CardTitle>
           <Badge>{scored.grade}</Badge>
         </div>
@@ -41,6 +64,25 @@ function SpotCard({ scored, rank }: { scored: ScoredSpot; rank: number }) {
         <p className="text-sm text-muted-foreground">
           추천 날짜: {shortDate(scored.recommendedDate)}
         </p>
+
+        {window && (
+          <p className="flex items-center gap-2 text-sm">
+            <RiTimeLine className="size-4 text-muted-foreground" />
+            최적 시간대 {window.window}
+            <span className="text-muted-foreground">(남중 {window.transit})</span>
+          </p>
+        )}
+
+        <p className="flex items-center gap-2 text-sm">
+          <RiEyeLine className="size-4 text-muted-foreground" />
+          {difficulty}
+        </p>
+
+        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+          <RiCompassLine className="size-4 shrink-0 translate-y-0.5" />
+          {constellation.skyHint}
+        </p>
+
         <ul className="flex flex-wrap gap-2">
           <li>
             <Badge variant="outline">거리 {Math.round(scored.distanceKm)}km</Badge>
@@ -57,6 +99,17 @@ function SpotCard({ scored, rank }: { scored: ScoredSpot; rank: number }) {
             <Badge variant="outline">달 {Math.round(scored.axes.moon * 100)}%</Badge>
           </li>
         </ul>
+
+        <Button asChild variant="outline" size="sm" className="self-start">
+          <a
+            href={mapLink(spot.name, spot.lat, spot.lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <RiRoadMapLine data-icon="inline-start" />
+            길찾기
+          </a>
+        </Button>
       </CardContent>
     </Card>
   );
@@ -93,13 +146,16 @@ export function ResultScreen({
       </div>
 
       {result.kind === "ranked" && (
-        <ul className="flex flex-col gap-4">
-          {result.ranked.map((scored, i) => (
-            <li key={scored.spot.id}>
-              <SpotCard scored={scored} rank={i + 1} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="flex flex-col gap-4">
+            {result.ranked.map((scored, i) => (
+              <li key={scored.spot.id}>
+                <SpotCard scored={scored} rank={i + 1} constellation={constellation} />
+              </li>
+            ))}
+          </ul>
+          <Checklist />
+        </>
       )}
     </div>
   );

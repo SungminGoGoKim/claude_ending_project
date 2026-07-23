@@ -80,6 +80,50 @@ export function seasonalReason(nextDate: Date | null): string {
   return "지금은 태양과 같은 방향에 있어 밤하늘에 충분히 뜨지 않습니다.";
 }
 
+/** 분 단위 KST 시각(18*60~30*60)을 "HH:MM"로 (24시 이상은 익일로 랩) */
+function fmtKstMinutes(totalMin: number): string {
+  const h = Math.floor(totalMin / 60) % 24;
+  const m = totalMin % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * 그 날 밤(KST 18시~익일 06시) 별자리의 남중(최고 고도) 시각과
+ * MIN_ALTITUDE 이상으로 관측 가능한 최적 시간대를 구한다 (S1-3).
+ * 야간에 충분히 뜨지 않으면 null.
+ */
+export function observationWindow(
+  c: Constellation,
+  location: { lat: number; lng: number },
+  date: Date,
+): { transit: string; window: string } | null {
+  const observer = new Observer(location.lat, location.lng, 0);
+  const base = kstMidnightBase(date);
+  const STEP = 20;
+  const START = 18 * 60;
+  const END = 30 * 60; // 익일 06시
+  const alts: { min: number; alt: number }[] = [];
+  let bestIdx = 0;
+  for (let m = START; m <= END; m += STEP) {
+    const t = new Date(base + m * 60000 - KST_OFFSET_MS);
+    const alt = Horizon(t, observer, c.ra, c.dec).altitude;
+    if (alts.length === 0 || alt > alts[bestIdx].alt) bestIdx = alts.length;
+    alts.push({ min: m, alt });
+  }
+  if (alts[bestIdx].alt < MIN_ALTITUDE) return null;
+
+  // 남중 주변에서 alt>=MIN_ALTITUDE인 연속 구간
+  let lo = bestIdx;
+  while (lo > 0 && alts[lo - 1].alt >= MIN_ALTITUDE) lo--;
+  let hi = bestIdx;
+  while (hi < alts.length - 1 && alts[hi + 1].alt >= MIN_ALTITUDE) hi++;
+
+  return {
+    transit: fmtKstMinutes(alts[bestIdx].min),
+    window: `${fmtKstMinutes(alts[lo].min)}~${fmtKstMinutes(alts[hi].min)}`,
+  };
+}
+
 const SYNODIC_MONTH = 29.530588;
 
 /** 월령 (0~29.53일). 0/29.5=신월, ~14.8=보름 */
