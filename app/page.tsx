@@ -5,6 +5,7 @@ import { RiCompass3Line, RiLoader4Line } from "@remixicon/react";
 import { useLocation } from "@/hooks/use-location";
 import { SelectScreen } from "@/components/constellation-finder/select-screen";
 import { ResultScreen } from "@/components/constellation-finder/result-screen";
+import { RegionPicker } from "@/components/constellation-finder/region-picker";
 import { Button } from "@/components/ui/button";
 import { recommend } from "@/services/recommendation";
 import { createSyntheticProvider } from "@/services/weather";
@@ -16,11 +17,18 @@ const FORECAST_DAYS = 10;
 const provider = createSyntheticProvider();
 
 export default function Page() {
-  const { location, status, requestGps } = useLocation();
+  const { location, status, requestGps, setManualLocation, clearLocation } =
+    useLocation();
   const [now] = useState(() => new Date());
   const [selected, setSelected] = useState<Constellation | null>(null);
   const [result, setResult] = useState<RecommendationResult | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const handleChangeLocation = useCallback(() => {
+    setSelected(null);
+    setResult(null);
+    clearLocation();
+  }, [clearLocation]);
 
   const handleSelect = useCallback(
     async (c: Constellation) => {
@@ -47,6 +55,14 @@ export default function Page() {
   }, []);
 
   if (!location) {
+    // GPS 실패 또는 "위치 변경" → 시·도 수동 선택 (S2-1)
+    if (status === "denied") {
+      return (
+        <main className="min-h-dvh py-6">
+          <RegionPicker onSelect={setManualLocation} onUseGps={requestGps} />
+        </main>
+      );
+    }
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6 text-center">
         <RiCompass3Line className="size-12 text-primary" />
@@ -59,11 +75,9 @@ export default function Page() {
         <Button onClick={requestGps} disabled={status === "loading"}>
           {status === "loading" ? "위치 확인 중…" : "내 위치 확인"}
         </Button>
-        {status === "denied" && (
-          <p className="text-sm text-muted-foreground">
-            위치 확인에 실패했습니다. (시·도 수동 선택은 곧 지원됩니다)
-          </p>
-        )}
+        <Button variant="ghost" size="sm" onClick={clearLocation}>
+          위치 권한 없이 지역 직접 선택
+        </Button>
       </main>
     );
   }
@@ -82,6 +96,7 @@ export default function Page() {
             location={location}
             result={result}
             onBack={handleBack}
+            onChangeLocation={handleChangeLocation}
           />
         )}
       </main>
@@ -90,7 +105,12 @@ export default function Page() {
 
   return (
     <main className="min-h-dvh py-6">
-      <SelectScreen location={location} now={now} onSelect={handleSelect} />
+      <SelectScreen
+        location={location}
+        now={now}
+        onSelect={handleSelect}
+        onChangeLocation={handleChangeLocation}
+      />
     </main>
   );
 }

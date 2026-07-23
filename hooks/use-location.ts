@@ -39,8 +39,9 @@ export function useLocation() {
     setStatus("granted");
   }, []);
 
-  /** 위치 재선택 진입 (Task 4: "위치 변경") */
+  /** 위치 재선택 진입 (Task 4: "위치 변경") — 확정 위치를 비우고 수동 선택 모드로 */
   const clearLocation = useCallback(() => {
+    setLocation(null);
     setStatus("denied");
   }, []);
 
