@@ -123,7 +123,7 @@
 
 ---
 
-### Task 2: 관측 가능 별자리 선택 → 종합 점수 관측지 순위 + 추천 날짜
+### Task 2: 관측 가능 별자리 선택 → 종합 점수 관측지 순위 + 추천 날짜 ✅ 완료 (4cb68e7)
 
 - **담당 판정 기준**: S1-1, S1-2, INV-1
 - **크기**: M (신규 5파일: config/spots, services/weather, services/recommendation, lib/scoring, result-screen + lib/astronomy·app 수정). 이 feature에서 가장 무거운 Task.
@@ -149,7 +149,7 @@
 
 ---
 
-### Task 3: 관측지 카드 정보 보강 — 시간대·난이도·지도·하늘 찾기·준비물
+### Task 3: 관측지 카드 정보 보강 — 시간대·난이도·지도·하늘 찾기·준비물 ✅ 완료 (dec1ae0)
 
 - **담당 판정 기준**: S1-3, S1-4, S1-5, S1-6, S1-7
 - **크기**: M (lib/astronomy·config/constellations·result-screen 수정 + config/checklist·checklist 신규)
@@ -169,11 +169,11 @@
 
 ---
 
-### Checkpoint: Tasks 2~3 이후 (happy path 완성)
-- [ ] 모든 테스트 통과: `bun run test`
-- [ ] 빌드 성공: `bun run build`
-- [ ] 커버리지: `scripts/spec-coverage.sh constellation-spot-finder --tests`
-- [ ] 선택 → 추천 결과(순위·날짜·시간대·난이도·지도·하늘찾기·준비물)가 end-to-end로 동작 (S1 전체)
+### Checkpoint: Tasks 2~3 이후 (happy path 완성) ✅
+- [x] 모든 테스트 통과: `bun run test` (45 pass)
+- [x] 빌드 성공: `bun run build`
+- [x] 커버리지: S1 전체·INV-1·S6·S7·S8 테스트 인용 (S2·S4·S5는 Task 4~6)
+- [x] 선택 → 추천 결과(순위·날짜·시간대·난이도·지도·하늘찾기·준비물)가 end-to-end로 동작 (Browser MCP)
 
 ---
 
