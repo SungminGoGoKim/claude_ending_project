@@ -1,4 +1,4 @@
-import { Observer, Horizon } from "astronomy-engine";
+import { Observer, Horizon, MoonPhase } from "astronomy-engine";
 import type {
   Constellation,
   ConstellationVisibility,
@@ -78,6 +78,20 @@ export function seasonalReason(nextDate: Date | null): string {
     return "이 위치에서는 향후 1년간 밤하늘에서 충분한 높이로 뜨지 않습니다.";
   }
   return "지금은 태양과 같은 방향에 있어 밤하늘에 충분히 뜨지 않습니다.";
+}
+
+const SYNODIC_MONTH = 29.530588;
+
+/** 월령 (0~29.53일). 0/29.5=신월, ~14.8=보름 */
+export function moonAge(date: Date): number {
+  return (MoonPhase(date) / 360) * SYNODIC_MONTH;
+}
+
+/** 달 어두움 점수 0~1 (1=신월=어두움=관측 최상, 0=보름=밝음) */
+export function moonDarknessScore(date: Date): number {
+  const phaseRad = (MoonPhase(date) * Math.PI) / 180;
+  const illuminated = (1 - Math.cos(phaseRad)) / 2; // 0(신월)~1(보름)
+  return 1 - illuminated;
 }
 
 /** KST 달력 날짜 Date를 "2026년 9월 17일"로 포맷 (UTC 게터로 해석) */

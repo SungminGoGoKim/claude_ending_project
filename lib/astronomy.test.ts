@@ -4,6 +4,8 @@ import {
   isObservableWithin,
   nextObservableDate,
   seasonalReason,
+  moonAge,
+  moonDarknessScore,
 } from "@/lib/astronomy";
 import { CONSTELLATIONS } from "@/config/constellations";
 import type { Constellation, Location } from "@/types/constellation";
@@ -59,5 +61,16 @@ describe("nextObservableDate [S8-1]", () => {
 describe("seasonalReason [S8-1]", () => {
   it("[S8-1] 다음 관측일이 있으면 태양 방향 이유를 준다", () => {
     expect(seasonalReason(day("2026-09-17"))).toContain("태양");
+  });
+});
+
+describe("moonAge / moonDarknessScore", () => {
+  it("신월 근처는 어두움 점수가 높고, 보름 근처는 낮다", () => {
+    // 2026-01-18 phase≈356°(신월 근접), 2026-01-03 근처 보름
+    const newish = new Date("2026-01-18T12:00:00Z");
+    const full = new Date("2026-01-03T12:00:00Z");
+    expect(moonDarknessScore(newish)).toBeGreaterThan(moonDarknessScore(full));
+    expect(moonAge(newish)).toBeGreaterThan(0);
+    expect(moonAge(newish)).toBeLessThan(29.6);
   });
 });

@@ -1,17 +1,50 @@
 "use client";
 
-import { useState } from "react";
-import { RiCompass3Line } from "@remixicon/react";
+import { useCallback, useState } from "react";
+import { RiCompass3Line, RiLoader4Line } from "@remixicon/react";
 import { useLocation } from "@/hooks/use-location";
 import { SelectScreen } from "@/components/constellation-finder/select-screen";
+import { ResultScreen } from "@/components/constellation-finder/result-screen";
 import { Button } from "@/components/ui/button";
-import type { Constellation } from "@/types/constellation";
+import { recommend } from "@/services/recommendation";
+import { createSyntheticProvider } from "@/services/weather";
+import { OBSERVATION_SPOTS } from "@/config/spots";
+import type { Constellation, RecommendationResult } from "@/types/constellation";
+
+const FORECAST_DAYS = 10;
+// 서비스 키가 없는 dev/데모에서는 synthetic provider. 실 기상청 연동은 서버 경계에서 교체.
+const provider = createSyntheticProvider();
 
 export default function Page() {
   const { location, status, requestGps } = useLocation();
-  const [, setSelected] = useState<Constellation | null>(null);
-  // 기준 시각은 최초 렌더에 한 번 고정한다 (재분할 방지)
   const [now] = useState(() => new Date());
+  const [selected, setSelected] = useState<Constellation | null>(null);
+  const [result, setResult] = useState<RecommendationResult | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSelect = useCallback(
+    async (c: Constellation) => {
+      if (!location) return;
+      setSelected(c);
+      setLoading(true);
+      const r = await recommend({
+        constellation: c,
+        location,
+        spots: OBSERVATION_SPOTS,
+        provider,
+        from: now,
+        days: FORECAST_DAYS,
+      });
+      setResult(r);
+      setLoading(false);
+    },
+    [location, now],
+  );
+
+  const handleBack = useCallback(() => {
+    setSelected(null);
+    setResult(null);
+  }, []);
 
   if (!location) {
     return (
@@ -35,9 +68,29 @@ export default function Page() {
     );
   }
 
+  if (selected) {
+    return (
+      <main className="min-h-dvh py-6">
+        {loading || !result ? (
+          <div className="flex min-h-[50dvh] items-center justify-center gap-2 text-muted-foreground">
+            <RiLoader4Line className="size-5 animate-spin" />
+            추천 관측지를 계산하는 중…
+          </div>
+        ) : (
+          <ResultScreen
+            constellation={selected}
+            location={location}
+            result={result}
+            onBack={handleBack}
+          />
+        )}
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-dvh py-6">
-      <SelectScreen location={location} now={now} onSelect={setSelected} />
+      <SelectScreen location={location} now={now} onSelect={handleSelect} />
     </main>
   );
 }
