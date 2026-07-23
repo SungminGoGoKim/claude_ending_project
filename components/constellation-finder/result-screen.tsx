@@ -7,9 +7,11 @@ import {
   RiEyeLine,
   RiRoadMapLine,
   RiCompassLine,
+  RiCloudyLine,
 } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checklist } from "@/components/constellation-finder/checklist";
 import { observationWindow } from "@/lib/astronomy";
@@ -154,6 +156,21 @@ export function ResultScreen({
               </li>
             ))}
           </ul>
+          <Checklist />
+        </>
+      )}
+
+      {result.kind === "poor" && (
+        <>
+          <Alert variant="destructive">
+            <RiCloudyLine />
+            <AlertTitle>관측 조건이 좋지 않음</AlertTitle>
+            <AlertDescription>{result.reason}</AlertDescription>
+          </Alert>
+          <p className="text-sm text-muted-foreground">
+            그래도 향후 10일 중 상대적으로 가장 나은 날짜입니다.
+          </p>
+          <SpotCard scored={result.bestEffort} rank={1} constellation={constellation} />
           <Checklist />
         </>
       )}

@@ -97,3 +97,29 @@ describe("recommend [INV-1]", () => {
     expect(seoulNearSeoul.distanceKm).toBeLessThan(busanNearSeoul.distanceKm);
   });
 });
+
+describe("recommend [S4] 조건 불량", () => {
+  // 전 관측지·전 기간 흐림(운량 100). 광공해 나쁘고 먼 관측지 → 최선조차 임계 미만.
+  const overcast: WeatherProvider = async (_s, from, days) =>
+    dateWindow(from, days).map((date) => ({ date, cloudCover: 100, ok: true }));
+  const badSpots: ObservationSpot[] = [
+    { id: "far1", name: "영광", lat: 35.28, lng: 126.42, lightPollution: 4 },
+    { id: "far2", name: "태안", lat: 36.51, lng: 126.33, lightPollution: 4 },
+  ];
+
+  it("[S4-1] 전 구간 흐림이면 kind:poor와 이유가 반환된다", async () => {
+    const result = await recommend({ constellation: orion, location: SEOUL, spots: badSpots, provider: overcast, from: FROM, days: 10 });
+    expect(result.kind).toBe("poor");
+    if (result.kind !== "poor") return;
+    expect(result.reason).toBeTruthy();
+    expect(result.reason).toContain("흐릴");
+  });
+
+  it("[S4-2] 10일 내 상대적 최선 날짜가 '최선은 아님' 등급과 함께 제시된다", async () => {
+    const window = dateWindow(FROM, 10);
+    const result = await recommend({ constellation: orion, location: SEOUL, spots: badSpots, provider: overcast, from: FROM, days: 10 });
+    if (result.kind !== "poor") throw new Error("expected poor");
+    expect(window).toContain(result.bestEffort.recommendedDate);
+    expect(result.bestEffort.grade).toBe("최선은 아님");
+  });
+});

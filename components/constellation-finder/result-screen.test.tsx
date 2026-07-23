@@ -91,3 +91,27 @@ describe("ResultScreen 카드 상세 [S1-3~S1-7]", () => {
     expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
   });
 });
+
+describe("ResultScreen poor 분기 [S4]", () => {
+  const poor: RecommendationResult = {
+    kind: "poor",
+    reason: "예보 기간 내내 흐릴 것으로 예상됩니다.",
+    bestEffort: {
+      ...scored("best", "무주 덕유산", 0.32, "2026-01-18", 140),
+      grade: "최선은 아님",
+    },
+  };
+
+  it("[S4-1] 조건 불량 알림과 이유가 표시된다", () => {
+    render(<ResultScreen constellation={orion} location={SEOUL} result={poor} />);
+    expect(screen.getByText("관측 조건이 좋지 않음")).toBeInTheDocument();
+    expect(screen.getByText(/흐릴 것으로 예상/)).toBeInTheDocument();
+  });
+
+  it("[S4-2] 상대적 최선 날짜가 '최선은 아님' 등급과 함께 제시된다", () => {
+    render(<ResultScreen constellation={orion} location={SEOUL} result={poor} />);
+    expect(screen.getByText("무주 덕유산")).toBeInTheDocument();
+    expect(screen.getByText("최선은 아님")).toBeInTheDocument();
+    expect(screen.getByText(/추천 날짜:/)).toHaveTextContent("1월 18일");
+  });
+});
