@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 const raleway = Raleway({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
-  title: "Kanban Todo",
-  description: "Kanban board application",
+  title: "별자리 관측지 파인더",
+  description: "향후 10일 내 관측 가능한 별자리와 가장 좋은 국내 관측지·날짜를 추천합니다.",
 };
 
 export default function RootLayout({
