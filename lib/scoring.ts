@@ -87,6 +87,13 @@ export function gradeLabel(score: number): string {
 /** poor 판정 임계값 — 최선의 후보조차 이 미만이면 조건 불량 (S4) */
 export const POOR_THRESHOLD = 0.4;
 
+/**
+ * 날씨 가시성 게이트 (S4). 구름은 광공해·거리로 상쇄되지 않는다 —
+ * 최선의 날조차 날씨 점수가 이 미만이면(사실상 전 구간 흐림) 종합 점수와
+ * 무관하게 조건 불량으로 본다.
+ */
+export const WEATHER_VIABLE = 0.2;
+
 /** 가장 밝은 별 등급 → 맨눈 관측 난이도 라벨 (S1-4) */
 export function difficultyLabel(brightestMagnitude: number): string {
   if (brightestMagnitude <= 1.5) return "맨눈으로 잘 보임";

@@ -6,7 +6,13 @@ import type {
   ScoredSpot,
 } from "@/types/constellation";
 import { moonAge, moonDarknessScore } from "@/lib/astronomy";
-import { computeScore, gradeLabel, haversineKm, POOR_THRESHOLD } from "@/lib/scoring";
+import {
+  computeScore,
+  gradeLabel,
+  haversineKm,
+  POOR_THRESHOLD,
+  WEATHER_VIABLE,
+} from "@/lib/scoring";
 import type { WeatherProvider } from "@/services/weather";
 
 export interface RecommendOptions {
@@ -87,12 +93,12 @@ export async function recommend(
   scored.sort((a, b) => b.score - a.score);
   const ranked = scored.slice(0, MAX_RANKED);
 
-  // 최선의 후보조차 임계 미만 → 조건 불량 (S4)
-  if (ranked[0].score < POOR_THRESHOLD) {
+  // 최선의 후보조차 종합 임계 미만이거나, 전 구간 흐림(날씨 게이트) → 조건 불량 (S4)
+  if (ranked[0].score < POOR_THRESHOLD || ranked[0].axes.weather < WEATHER_VIABLE) {
     return {
       kind: "poor",
       reason: poorReason(ranked[0]),
-      bestEffort: ranked[0],
+      bestEffort: { ...ranked[0], grade: "최선은 아님" },
     };
   }
 

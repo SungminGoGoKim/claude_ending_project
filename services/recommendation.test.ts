@@ -156,3 +156,17 @@ describe("recommend [S5] 날씨 조회 실패", () => {
     expect(result.kind).toBe("serviceError");
   });
 });
+
+describe("recommend [S4] 날씨 게이트", () => {
+  const overcast: WeatherProvider = async (_s, from, days) =>
+    dateWindow(from, days).map((date) => ({ date, cloudCover: 100, ok: true }));
+
+  it("[S4-1] 어둡고 가까운 최상급 관측지라도 전 구간 흐림이면 poor다(구름은 상쇄 불가)", async () => {
+    // LP1(최상), 서울에서 가까움 → 가산 모델로는 임계를 넘길 수 있으나 날씨 게이트로 poor
+    const darkClose: ObservationSpot = { id: "dark", name: "가까운 청정 관측지", lat: 37.7, lng: 127.2, lightPollution: 1 };
+    const result = await recommend({ constellation: orion, location: SEOUL, spots: [darkClose], provider: overcast, from: FROM, days: 10 });
+    expect(result.kind).toBe("poor");
+    if (result.kind !== "poor") return;
+    expect(result.bestEffort.grade).toBe("최선은 아님");
+  });
+});
