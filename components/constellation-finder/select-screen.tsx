@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { RiMapPin2Line, RiMore2Fill } from "@remixicon/react";
+import { RiMore2Fill } from "@remixicon/react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { LocationBanner } from "@/components/constellation-finder/location-banner";
 import { CONSTELLATIONS } from "@/config/constellations";
 import { formatKstDate, partitionConstellations } from "@/lib/astronomy";
 import type { Constellation, Location } from "@/types/constellation";
@@ -36,15 +37,7 @@ export function SelectScreen({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
-      <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/40 px-4 py-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <RiMapPin2Line data-icon="inline-start" />
-          <span>{location.label}</span>
-        </div>
-        <Button variant="ghost" size="sm" onClick={onChangeLocation}>
-          위치 변경
-        </Button>
-      </div>
+      <LocationBanner location={location} onChangeLocation={onChangeLocation} />
 
       <div className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">향후 10일 내 관측 가능한 별자리</h2>
