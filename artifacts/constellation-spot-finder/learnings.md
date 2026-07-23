@@ -51,3 +51,27 @@ date: 2026-07-23
 **지시문**: radix Collapsible/Accordion 등 접힘 콘텐츠를 테스트할 때는 `userEvent.click(trigger)`로 펼친 뒤 `await screen.findByText(...)`로 조회한다. 닫힌 상태 콘텐츠 단언은 하지 말 것. 클릭 불가(선택 불가) 항목은 `queryByRole("button", {name})`가 null인지로 검증한다.
 **에피소드**: select-screen의 "..." 안 어려운 별자리 목록(S8-2 선택 불가)을 이 패턴으로 검증.
 **증거**: commit b1c4b3a, select-screen.test.tsx [S8-1]/[S8-2].
+
+---
+triggers: [스코어링, 가중합, additive score, 상쇄, 게이트, gate, poor, 날씨, WEATHER_VIABLE, 임계값, threshold]
+status: verified
+scope: this-repo (recommendation 스코어링)
+date: 2026-07-23
+---
+## 가산 가중합 점수는 "필수 조건"을 다른 축으로 상쇄시킨다 — 게이트를 따로 둔다
+
+**지시문**: 여러 축을 가중합(additive)으로 종합할 때, 한 축이 0이어도 다른 축의 높은 점수가 이를 상쇄해 임계를 넘길 수 있음에 주의하라. "이게 나쁘면 나머지가 아무리 좋아도 불가능"한 필수 조건(예: 날씨=구름은 가시성을 막음)은 가중합에 넣는 것과 **별개로 하드 게이트**로 판정하라. 임계값·게이트는 실제 config 값으로 브라우저 E2E에서 확인해 단위 테스트의 인위적 입력과 괴리가 없는지 검증하라.
+**에피소드**: S4(poor)를 종합 점수 임계로만 판정했더니, 단위 테스트(LP4·먼 관측지)는 poor가 났지만 실제 config(LP1·근거리 청정 관측지)에서는 전 구간 흐림(운량 100)에도 "보통"으로 ranked 처리됐다. 브라우저 E2E(?forecast=overcast)에서 발견. WEATHER_VIABLE 게이트를 추가해 해결.
+**증거**: commit c81ff0b, recommendation.test.ts "[S4-1] ...전 구간 흐림이면 poor(구름은 상쇄 불가)", lib/scoring.ts WEATHER_VIABLE.
+
+---
+triggers: [Browser MCP, preview, geolocation, navigator.geolocation, E2E, 위치 stub, https localhost, forecast query param, provider 주입]
+status: verified
+scope: this-repo (Browser MCP, Next dev)
+date: 2026-07-23
+---
+## 브라우저 E2E: geolocation stub은 reload마다 초기화, 예보 상태는 쿼리로 주입
+
+**지시문**: Browser MCP로 위치 기반 앱을 E2E할 때 (1) `navigator.geolocation.getCurrentPosition`을 javascript_tool로 stub하되 **reload/navigate 후 다시 stub**하라(페이지 컨텍스트가 초기화된다). (2) navigate가 localhost를 https로 승격시켜 실패하면 `http://localhost:PORT/` 전체 URL + `force:true`로 호출하라. (3) 외부 데이터 의존 분기(S4 조건불량·S5 조회실패)는 앱에 `?forecast=overcast|fail|partial` 같은 **테스트 전용 provider 오버라이드 쿼리**를 두어 브라우저에서 결정론적으로 재현하라.
+**에피소드**: GPS 성공/거부, 조건불량, 서비스장애를 모두 이 방식으로 브라우저에서 재현해 End-to-end 8단계를 통과시켰다.
+**증거**: commit 1509eed(app/page.tsx resolveProvider), End-to-end 8단계 전부 통과.
