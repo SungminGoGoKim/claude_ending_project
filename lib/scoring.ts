@@ -18,16 +18,20 @@ export function haversineKm(
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-/** 종합 점수 축별 가중치 (미결정 항목의 초안값) */
+// 종합 점수 축별 가중치.
+// 거리 비중을 0.15→0.25로 올려 "부산인데 222km 태백산 1위" 같은 원거리 과대평가를 억제한다.
 export const WEIGHTS = {
-  weather: 0.4,
+  weather: 0.35,
   lightPollution: 0.25,
-  moon: 0.2,
-  distance: 0.15,
+  distance: 0.25,
+  moon: 0.15,
 } as const;
 
-/** 거리 점수가 0이 되는 상한 (km). 이보다 멀면 거리 점수 0. */
-export const DISTANCE_MAX_KM = 300;
+/**
+ * 거리 점수가 0이 되는 상한 (km). 국내 당일 관측 이동으로 현실적인 상한.
+ * 200km(왕복 4시간+)를 넘으면 거리 점수 0 → 원거리 관측지가 상위를 차지하기 어렵다.
+ */
+export const DISTANCE_MAX_KM = 200;
 
 export interface ScoreInput {
   /** 운량 0~100 (%) */

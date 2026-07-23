@@ -21,4 +21,15 @@ export const OBSERVATION_SPOTS: ObservationSpot[] = [
   { id: "pocheon", name: "경기 포천 광덕산", lat: 38.079, lng: 127.443, lightPollution: 3 },
   { id: "taean", name: "충남 태안 안면도", lat: 36.512, lng: 126.331, lightPollution: 4 },
   { id: "yeonggwang", name: "전남 영광 백수해안", lat: 35.277, lng: 126.418, lightPollution: 4 },
+  // 남부·수도권 근교 다양화 (대도시별 근거리 옵션 확보)
+  { id: "yangsan", name: "경남 양산 천성산", lat: 35.437, lng: 129.09, lightPollution: 3 },
+  { id: "geochang", name: "경남 거창 감악산", lat: 35.681, lng: 127.923, lightPollution: 2 },
+  { id: "namhae", name: "경남 남해 금산", lat: 34.741, lng: 127.982, lightPollution: 3 },
+  { id: "biseul", name: "대구 달성 비슬산", lat: 35.72, lng: 128.523, lightPollution: 4 },
+  { id: "mudeung", name: "광주 무등산", lat: 35.134, lng: 126.988, lightPollution: 4 },
+  { id: "suncheon", name: "전남 순천 조계산", lat: 34.994, lng: 127.302, lightPollution: 3 },
+  { id: "jinan", name: "전북 진안 운장산", lat: 35.903, lng: 127.42, lightPollution: 2 },
+  { id: "boryeong", name: "충남 보령 오서산", lat: 36.417, lng: 126.652, lightPollution: 3 },
+  { id: "yeoncheon", name: "경기 연천 고대산", lat: 38.132, lng: 127.079, lightPollution: 3 },
+  { id: "ganghwa", name: "인천 강화 마니산", lat: 37.611, lng: 126.43, lightPollution: 3 },
 ];

@@ -1,3 +1,7 @@
+## 언어
+
+모든 출력은 한국어로 한다.
+
 ## Workflow
 
 ### 코어 경로 (Spec-Driven Development)

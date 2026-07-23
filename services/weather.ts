@@ -103,20 +103,25 @@ export function normalizeKmaForecast(
     (json as { response?: { body?: { items?: { item?: KmaItem[] } } } })?.response
       ?.body?.items?.item ?? [];
 
-  // 일자별 최대 운량 집계
+  // 일자별 최대 운량(SKY) + 최저 기온(TMN) 집계
   const cloudByDate = new Map<string, number>();
+  const lowTempByDate = new Map<string, number>();
   for (const it of items) {
-    if (it.category !== "SKY") continue;
     const iso = toIsoDate(it.fcstDate);
-    const cover = skyCodeToCloudCover(it.fcstValue);
-    cloudByDate.set(iso, Math.max(cloudByDate.get(iso) ?? 0, cover));
+    if (it.category === "SKY") {
+      const cover = skyCodeToCloudCover(it.fcstValue);
+      cloudByDate.set(iso, Math.max(cloudByDate.get(iso) ?? 0, cover));
+    } else if (it.category === "TMN") {
+      const t = Number(it.fcstValue);
+      if (Number.isFinite(t)) lowTempByDate.set(iso, t);
+    }
   }
 
   return dateWindow(from, days).map((date) => {
     const cover = cloudByDate.get(date);
     return cover === undefined
       ? { date, cloudCover: 0, ok: false }
-      : { date, cloudCover: cover, ok: true };
+      : { date, cloudCover: cover, lowTempC: lowTempByDate.get(date), ok: true };
   });
 }
 
@@ -131,12 +136,20 @@ export function createSyntheticProvider(): WeatherProvider {
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100;
     return h;
   };
+  // 한국 월별 야간 최저기온 근사 (1~12월)
+  const MONTHLY_LOW = [-6, -4, 1, 7, 13, 18, 22, 22, 16, 8, 1, -4];
   return async (spot, from, days) =>
-    dateWindow(from, days).map((date) => ({
-      date,
-      cloudCover: hash(`${spot.id}:${date}`),
-      ok: true,
-    }));
+    dateWindow(from, days).map((date) => {
+      const month = Number(date.slice(5, 7)) - 1;
+      // 관측지별 소폭 편차(고지대일수록 낮게, hash로 결정론적으로 -4~+1)
+      const variance = (hash(spot.id) % 6) - 4;
+      return {
+        date,
+        cloudCover: hash(`${spot.id}:${date}`),
+        lowTempC: MONTHLY_LOW[month] + variance,
+        ok: true,
+      };
+    });
 }
 
 const KMA_BASE_URL =

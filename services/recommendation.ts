@@ -66,6 +66,7 @@ async function scoreSpot(
         recommendedDate: f.date,
         distanceKm,
         moonAge: moonAge(date),
+        lowTempC: f.lowTempC,
         axes,
       };
     }

@@ -56,6 +56,8 @@ export interface DailyForecast {
   date: string;
   /** 운량 0~100 (%). ok=false면 무의미 */
   cloudCover: number;
+  /** 관측 시간대 최저 기온 (°C). 미제공 시 undefined */
+  lowTempC?: number;
   /** 조회 성공 여부 */
   ok: boolean;
 }
@@ -87,6 +89,8 @@ export interface ScoredSpot {
   distanceKm: number;
   /** 월령 (0~29.5) */
   moonAge: number;
+  /** 추천 날짜 관측 시간대 최저 기온 (°C) */
+  lowTempC?: number;
   axes: ScoreAxes;
 }
 

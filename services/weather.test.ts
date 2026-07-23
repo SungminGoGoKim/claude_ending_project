@@ -80,3 +80,25 @@ describe("createKmaProvider (fetch 주입)", () => {
     expect(out.every((d) => !d.ok)).toBe(true);
   });
 });
+
+describe("최저 기온", () => {
+  it("normalizeKmaForecast는 TMN 카테고리를 최저 기온으로 파싱한다", () => {
+    const win = dateWindow(from, 1);
+    const json = {
+      response: { body: { items: { item: [
+        { category: "SKY", fcstDate: win[0].replace(/-/g, ""), fcstTime: "1200", fcstValue: "1" },
+        { category: "TMN", fcstDate: win[0].replace(/-/g, ""), fcstTime: "0600", fcstValue: "-3.0" },
+      ] } } },
+    };
+    const out = normalizeKmaForecast(json, from, 1);
+    expect(out[0].lowTempC).toBe(-3);
+  });
+
+  it("synthetic provider는 계절별 최저 기온을 제공한다(겨울<여름)", async () => {
+    const { createSyntheticProvider } = await import("@/services/weather");
+    const p = createSyntheticProvider();
+    const jan = await p(spot, new Date("2026-01-15T00:00:00Z"), 1);
+    const jul = await p(spot, new Date("2026-07-15T00:00:00Z"), 1);
+    expect(jan[0].lowTempC).toBeLessThan(jul[0].lowTempC!);
+  });
+});

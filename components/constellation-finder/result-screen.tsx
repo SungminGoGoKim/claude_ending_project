@@ -9,9 +9,16 @@ import {
   RiCloudyLine,
   RiSignalWifiErrorLine,
   RiRefreshLine,
+  RiTempColdLine,
 } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Empty,
@@ -46,6 +53,20 @@ interface ResultScreenProps {
 function shortDate(iso: string): string {
   const [, m, d] = iso.split("-");
   return `${Number(m)}월 ${Number(d)}일`;
+}
+
+/** % 의미 설명을 담은 축 chip (S1-1 지표 해설) */
+function AxisChip({ label, value, help }: { label: string; value: string; help: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline" tabIndex={0} className="cursor-help">
+          {label} {value}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent>{help}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 function SpotCard({
@@ -86,6 +107,13 @@ function SpotCard({
           </p>
         )}
 
+        {scored.lowTempC !== undefined && (
+          <p className="flex items-center gap-2 text-sm">
+            <RiTempColdLine className="size-4 text-muted-foreground" />
+            관측 시간대 최저 기온 {Math.round(scored.lowTempC)}°C
+          </p>
+        )}
+
         <p className="flex items-center gap-2 text-sm">
           <RiEyeLine className="size-4 text-muted-foreground" />
           {difficulty}
@@ -98,18 +126,32 @@ function SpotCard({
 
         <ul className="flex flex-wrap gap-2">
           <li>
-            <Badge variant="outline">거리 {Math.round(scored.distanceKm)}km</Badge>
+            <AxisChip
+              label="거리"
+              value={`${Math.round(scored.distanceKm)}km`}
+              help="확정한 내 위치에서 관측지까지의 거리입니다. 가까울수록 점수가 높습니다."
+            />
           </li>
           <li>
-            <Badge variant="outline">날씨 {Math.round(scored.axes.weather * 100)}%</Badge>
+            <AxisChip
+              label="날씨"
+              value={`${Math.round(scored.axes.weather * 100)}%`}
+              help="맑음 정도입니다. 100%에 가까울수록 구름이 적어 하늘이 트여 있습니다."
+            />
           </li>
           <li>
-            <Badge variant="outline">
-              광공해 {Math.round(scored.axes.lightPollution * 100)}%
-            </Badge>
+            <AxisChip
+              label="광공해"
+              value={`${Math.round(scored.axes.lightPollution * 100)}%`}
+              help="하늘의 어두운 정도입니다. 100%에 가까울수록 인공 불빛이 적어 별이 잘 보입니다."
+            />
           </li>
           <li>
-            <Badge variant="outline">달 {Math.round(scored.axes.moon * 100)}%</Badge>
+            <AxisChip
+              label="달"
+              value={`${Math.round(scored.axes.moon * 100)}%`}
+              help="달빛 방해가 적은 정도입니다. 100%에 가까울수록 신월에 가까워 달이 어둡습니다."
+            />
           </li>
         </ul>
 
@@ -137,6 +179,7 @@ export function ResultScreen({
   onRetry,
 }: ResultScreenProps) {
   return (
+    <TooltipProvider>
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
       <LocationBanner location={location} onChangeLocation={onChangeLocation} />
 
@@ -199,5 +242,6 @@ export function ResultScreen({
         </Empty>
       )}
     </div>
+    </TooltipProvider>
   );
 }
