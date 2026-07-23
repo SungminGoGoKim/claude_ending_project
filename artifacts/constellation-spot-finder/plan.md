@@ -177,7 +177,7 @@
 
 ---
 
-### Task 4: 위치 권한 거부 → 시·도 수동 선택
+### Task 4: 위치 권한 거부 → 시·도 수동 선택 ✅ 완료 (9cff222)
 
 - **담당 판정 기준**: S2-1, S2-2
 - **크기**: M (config/regions·region-picker 신규 + use-location·app 수정)
@@ -198,7 +198,7 @@
 
 ---
 
-### Task 5: 계절상 가능하나 예보 기간 내내 조건 불량
+### Task 5: 계절상 가능하나 예보 기간 내내 조건 불량 ✅ 완료 (0dab44a)
 
 - **담당 판정 기준**: S4-1, S4-2
 - **크기**: S~M (recommendation·result-screen·app 수정)
@@ -217,7 +217,7 @@
 
 ---
 
-### Task 6: 관측지 날씨 조회 실패 처리 (부분/전체)
+### Task 6: 관측지 날씨 조회 실패 처리 (부분/전체) ✅ 완료 (1509eed, c81ff0b)
 
 - **담당 판정 기준**: S5-1, S5-2, S5-3
 - **크기**: M (weather·recommendation·result-screen·app 수정 + service-error 렌더)
@@ -236,11 +236,11 @@
 
 ---
 
-### 최종 Checkpoint: Tasks 4~6 이후
-- [ ] 모든 테스트 통과: `bun run test`
-- [ ] 빌드 성공: `bun run build`
-- [ ] 커버리지: `scripts/spec-coverage.sh constellation-spot-finder --tests`
-- [ ] spec.md의 **End-to-end 검증** 8단계를 실행(Playwright 또는 Browser MCP; 예보 fixture로 S4·S5 구성). 통과한 기준의 체크박스를 spec.md에서 켠다 (실행 증거로만)
+### 최종 Checkpoint: Tasks 4~6 이후 ✅
+- [x] 모든 테스트 통과: `bun run test` (58 pass, 10 files)
+- [x] 빌드 성공: `bun run build`
+- [x] 커버리지: `scripts/spec-coverage.sh constellation-spot-finder --tests` → "커버리지 OK"
+- [x] spec.md의 **End-to-end 검증** 8단계 실행 (Browser MCP; ?forecast=overcast/fail 로 S4·S5 fixture 구성). 8단계 전부 통과, spec 체크박스 전부 켜짐
 
 ## 위험 항목
 
