@@ -65,7 +65,36 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { PlusIcon, BluetoothIcon, MoreVerticalIcon, FileIcon, FolderIcon, FolderOpenIcon, FileCodeIcon, MoreHorizontalIcon, FolderSearchIcon, SaveIcon, DownloadIcon, EyeIcon, LayoutIcon, PaletteIcon, SunIcon, MoonIcon, MonitorIcon, UserIcon, CreditCardIcon, SettingsIcon, KeyboardIcon, LanguagesIcon, BellIcon, MailIcon, ShieldIcon, HelpCircleIcon, FileTextIcon, LogOutIcon } from "lucide-react"
+import {
+  RiAddLine,
+  RiBankCardLine,
+  RiBellLine,
+  RiBluetoothLine,
+  RiComputerLine,
+  RiDownload2Line,
+  RiEyeLine,
+  RiFileCodeLine,
+  RiFileLine,
+  RiFileTextLine,
+  RiFolderLine,
+  RiFolderOpenLine,
+  RiKeyboardLine,
+  RiLayoutLine,
+  RiLogoutBoxRLine,
+  RiMailLine,
+  RiMoonLine,
+  RiMore2Line,
+  RiMoreLine,
+  RiPaletteLine,
+  RiQuestionLine,
+  RiSave3Line,
+  RiSearchLine,
+  RiSettingsLine,
+  RiShieldLine,
+  RiSunLine,
+  RiTranslate2,
+  RiUserLine,
+} from "@remixicon/react"
 
 export function ComponentExample() {
   return (
@@ -99,14 +128,14 @@ function CardExample() {
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button>
-                <PlusIcon data-icon="inline-start" />
+                <RiAddLine data-icon="inline-start" />
                 Show Dialog
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent size="sm">
               <AlertDialogHeader>
                 <AlertDialogMedia>
-                  <BluetoothIcon
+                  <RiBluetoothLine
                   />
                 </AlertDialogMedia>
                 <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>
@@ -156,7 +185,7 @@ function FormExample() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">
-                  <MoreVerticalIcon
+                  <RiMore2Line
                   />
                   <span className="sr-only">More options</span>
                 </Button>
@@ -165,20 +194,20 @@ function FormExample() {
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>File</DropdownMenuLabel>
                   <DropdownMenuItem>
-                    <FileIcon
+                    <RiFileLine
                     />
                     New File
                     <DropdownMenuShortcut>⌘N</DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuItem>
-                    <FolderIcon
+                    <RiFolderLine
                     />
                     New Folder
                     <DropdownMenuShortcut>⇧⌘N</DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
-                      <FolderOpenIcon
+                      <RiFolderOpenLine
                       />
                       Open Recent
                     </DropdownMenuSubTrigger>
@@ -187,30 +216,30 @@ function FormExample() {
                         <DropdownMenuGroup>
                           <DropdownMenuLabel>Recent Projects</DropdownMenuLabel>
                           <DropdownMenuItem>
-                            <FileCodeIcon
+                            <RiFileCodeLine
                             />
                             Project Alpha
                           </DropdownMenuItem>
                           <DropdownMenuItem>
-                            <FileCodeIcon
+                            <RiFileCodeLine
                             />
                             Project Beta
                           </DropdownMenuItem>
                           <DropdownMenuSub>
                             <DropdownMenuSubTrigger>
-                              <MoreHorizontalIcon
+                              <RiMoreLine
                               />
                               More Projects
                             </DropdownMenuSubTrigger>
                             <DropdownMenuPortal>
                               <DropdownMenuSubContent>
                                 <DropdownMenuItem>
-                                  <FileCodeIcon
+                                  <RiFileCodeLine
                                   />
                                   Project Gamma
                                 </DropdownMenuItem>
                                 <DropdownMenuItem>
-                                  <FileCodeIcon
+                                  <RiFileCodeLine
                                   />
                                   Project Delta
                                 </DropdownMenuItem>
@@ -221,7 +250,7 @@ function FormExample() {
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                           <DropdownMenuItem>
-                            <FolderSearchIcon
+                            <RiSearchLine
                             />
                             Browse...
                           </DropdownMenuItem>
@@ -231,13 +260,13 @@ function FormExample() {
                   </DropdownMenuSub>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>
-                    <SaveIcon
+                    <RiSave3Line
                     />
                     Save
                     <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuItem>
-                    <DownloadIcon
+                    <RiDownload2Line
                     />
                     Export
                     <DropdownMenuShortcut>⇧⌘E</DropdownMenuShortcut>
@@ -255,7 +284,7 @@ function FormExample() {
                       })
                     }
                   >
-                    <EyeIcon
+                    <RiEyeLine
                     />
                     Show Sidebar
                   </DropdownMenuCheckboxItem>
@@ -268,13 +297,13 @@ function FormExample() {
                       })
                     }
                   >
-                    <LayoutIcon
+                    <RiLayoutLine
                     />
                     Show Status Bar
                   </DropdownMenuCheckboxItem>
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
-                      <PaletteIcon
+                      <RiPaletteLine
                       />
                       Theme
                     </DropdownMenuSubTrigger>
@@ -287,17 +316,17 @@ function FormExample() {
                             onValueChange={setTheme}
                           >
                             <DropdownMenuRadioItem value="light">
-                              <SunIcon
+                              <RiSunLine
                               />
                               Light
                             </DropdownMenuRadioItem>
                             <DropdownMenuRadioItem value="dark">
-                              <MoonIcon
+                              <RiMoonLine
                               />
                               Dark
                             </DropdownMenuRadioItem>
                             <DropdownMenuRadioItem value="system">
-                              <MonitorIcon
+                              <RiComputerLine
                               />
                               System
                             </DropdownMenuRadioItem>
@@ -311,19 +340,19 @@ function FormExample() {
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>Account</DropdownMenuLabel>
                   <DropdownMenuItem>
-                    <UserIcon
+                    <RiUserLine
                     />
                     Profile
                     <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuItem>
-                    <CreditCardIcon
+                    <RiBankCardLine
                     />
                     Billing
                   </DropdownMenuItem>
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
-                      <SettingsIcon
+                      <RiSettingsLine
                       />
                       Settings
                     </DropdownMenuSubTrigger>
@@ -332,18 +361,18 @@ function FormExample() {
                         <DropdownMenuGroup>
                           <DropdownMenuLabel>Preferences</DropdownMenuLabel>
                           <DropdownMenuItem>
-                            <KeyboardIcon
+                            <RiKeyboardLine
                             />
                             Keyboard Shortcuts
                           </DropdownMenuItem>
                           <DropdownMenuItem>
-                            <LanguagesIcon
+                            <RiTranslate2
                             />
                             Language
                           </DropdownMenuItem>
                           <DropdownMenuSub>
                             <DropdownMenuSubTrigger>
-                              <BellIcon
+                              <RiBellLine
                               />
                               Notifications
                             </DropdownMenuSubTrigger>
@@ -362,7 +391,7 @@ function FormExample() {
                                       })
                                     }
                                   >
-                                    <BellIcon
+                                    <RiBellLine
                                     />
                                     Push Notifications
                                   </DropdownMenuCheckboxItem>
@@ -375,7 +404,7 @@ function FormExample() {
                                       })
                                     }
                                   >
-                                    <MailIcon
+                                    <RiMailLine
                                     />
                                     Email Notifications
                                   </DropdownMenuCheckboxItem>
@@ -387,7 +416,7 @@ function FormExample() {
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                           <DropdownMenuItem>
-                            <ShieldIcon
+                            <RiShieldLine
                             />
                             Privacy & Security
                           </DropdownMenuItem>
@@ -399,12 +428,12 @@ function FormExample() {
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuItem>
-                    <HelpCircleIcon
+                    <RiQuestionLine
                     />
                     Help & Support
                   </DropdownMenuItem>
                   <DropdownMenuItem>
-                    <FileTextIcon
+                    <RiFileTextLine
                     />
                     Documentation
                   </DropdownMenuItem>
@@ -412,7 +441,7 @@ function FormExample() {
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuItem variant="destructive">
-                    <LogOutIcon
+                    <RiLogoutBoxRLine
                     />
                     Sign Out
                     <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
